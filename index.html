@@ -6,6 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>逐单核对 · 两张表找差异</title>
+<meta name="description" content="按门店和单号核对 Excel、CSV 或 TSV 中的订单和平台结算款。区分退款、重复收款和手续费差额，本地计算，可离线使用。">
 <style>
 :root{font:15px/1.55 Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#142b31;background:#f3f6f5;--ink:#112e32;--sub:#516865;--green:#04634f;--edge:#d8e2df;--soft:#e3f4eb}
 *{box-sizing:border-box}body,h1,h2,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button,select,.file{cursor:pointer}button,.file{background:white;border:1px solid var(--edge);border-radius:8px;padding:8px 14px;font-weight:600;transition:background .15s ease}button:hover,.file:hover{background:#eef6f3}input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.file:focus-within{outline:3px solid #67c6a4;outline-offset:2px}button:disabled{cursor:default;opacity:.42}
@@ -23,6 +24,7 @@ details{max-width:385px}summary{cursor:pointer;color:var(--green)}details p{font
 @media(max-width:750px){main,header>div,footer{padding-left:16px;padding-right:16px}header>div{height:60px}.intro{margin-top:20px}.tables{grid-template-columns:1fr;gap:12px}article{padding:14px}.stats{grid-template-columns:1fr 1fr;row-gap:14px;padding:15px 0}.stats>div{padding:0 14px}.stats>div:nth-child(even){border:0}.bar{margin:0 12px}.actions .group{gap:12px}.primary,#query{width:100%}.privacy{font-size:12px}.map{gap:8px}.map label{gap:5px}.brand{font-size:17px}.pages{padding:12px 14px}textarea{height:112px}.intro p{font-size:13px}}
 .map{grid-template-columns:repeat(3,minmax(0,1fr))}.map.costs{grid-template-columns:1fr 1fr;margin-top:12px}article p.note{margin:17px 0 15px}textarea{tab-size:10}
 @media(max-width:970px){.map{grid-template-columns:1fr 1fr}.map:not(.costs)>label:last-child{grid-column:1/-1}.actions label{max-width:100%}.actions select{max-width:220px}.actions .group{max-width:100%}}
+.help{display:flex;align-items:baseline;gap:8px 22px;flex-wrap:wrap;margin-top:14px;color:var(--sub);font-size:13px}.help a{color:var(--green);text-underline-offset:3px}.help a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -48,7 +50,13 @@ details{max-width:385px}summary{cursor:pointer;color:var(--green)}details p{font
 <p>单号按文本逐字匹配，保留前导零，去掉两端空白。多店请在两边同时指定门店列。空单号逐行隔离，科学计数法单号需要先从原始系统恢复。金额以元为单位，最多两位小数。退款填负数，扣费填正数，退回的费用填负数。调账增加实收填正数，减少填负数。选中扣费或调账列后，零值须填 0。</p>
 <p>默认将同单多笔整组列为待核。“只合并一收一退”只对同一侧恰好一笔正数和一笔负数、退款未超过原收款的记录求和。若另一侧也出现多笔，须同时符合该规则。仅在确认允许拆分时使用全部求和。导出文件每个来源行占一行，每组只在第一行列出应结、到账及差额。纯数字单号和易触发公式的文本会加英文单引号保护，请用文本方式导入。</p>
 <p>每表限 4 MB、3 万条、100 列。建议只粘贴必要字段。可直接将网页另存为 HTML 后断网使用。数据不写入网站存储，公用设备用完请清空内容和剪贴板，并妥善保管导出文件。</p>
-</details></footer>
+</details>
+<nav class="help" aria-label="项目帮助">
+<a href="https://github.com/large-su/order-diff-local#readme" target="_blank" rel="noopener noreferrer">使用说明与源码 ↗</a>
+<a href="https://github.com/large-su/order-diff-local/issues/new?template=adapt.yml" target="_blank" rel="noopener noreferrer">反馈表头或核对规则 ↗</a>
+<span>反馈会在 GitHub 公开，请只用虚构数据。不会带上你输入的表格。</span>
+</nav>
+</footer>
 <script>
 'use strict';
 // The comparison engine is shared by the standalone page and the Node tests.
