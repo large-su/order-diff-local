@@ -2,11 +2,9 @@
 
 [打开演示](https://large-su.github.io/order-diff-local/) · [使用说明](README.md) · [带虚构样例提问](https://github.com/large-su/order-diff-local/issues/new?template=adapt.yml)
 
-## 按代号查回复
+## 如何提问和查看回复
 
-如果你通过免登录表单提问，请用浏览器的「在页面中查找」搜索你留下的代号。这里只列可公开的代号和简要答复。不要使用姓名、手机号或商户名当代号。不要在这里提交原始账单、邮箱、账号、截图或付款资料。
-
-目前还没有公开答复。以下是用虚构数据整理的使用示例。
+先看下方的虚构示例。如果格式对不上，可以在上方的提问入口用 GitHub 账号提交问题，并在[问题列表](https://github.com/large-su/order-diff-local/issues)中查看回复。内容公开，请只用编造的表头、订单号和金额。请勿提交真实账单、商户名、联系方式、截图或付款资料。
 
 ## 哪些事可以直接做？
 

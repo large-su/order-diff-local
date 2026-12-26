@@ -2,7 +2,7 @@
 
 两家门店都用了单号 `00123`。一张订单分两行记收款和退款，平台却只结算一笔。把所有同号行相加会漏掉重复收款，全部丢到异常表又得逐行翻。这个单文件工具可以按门店分组，只合并一收一退，把两笔同向收款留下来复核。
 
-**[打开演示](https://large-su.github.io/order-diff-local/)** · [下载单文件](https://raw.githubusercontent.com/large-su/order-diff-local/main/index.html) · [反馈问题](https://github.com/large-su/order-diff-local/issues/new/choose)
+**[打开演示](https://large-su.github.io/order-diff-local/)** · [下载单文件](https://raw.githubusercontent.com/large-su/order-diff-local/main/index.html) · [格式答疑](HELP.md) · [反馈问题](https://github.com/large-su/order-diff-local/issues/new/choose)
 
 打开页面后点「载入示例」。也可以将 `index.html` 保存到电脑，用新版 Edge、Chrome、Firefox 或 Safari 离线打开。无需登录和安装软件。网页没有外部依赖、统计脚本或上传接口。
 
