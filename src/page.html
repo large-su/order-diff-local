@@ -25,13 +25,15 @@ details{max-width:385px}summary{cursor:pointer;color:var(--green)}details p{font
 .map{grid-template-columns:repeat(3,minmax(0,1fr))}.map.costs{grid-template-columns:1fr 1fr;margin-top:12px}article p.note{margin:17px 0 15px}textarea{tab-size:10}
 @media(max-width:970px){.map{grid-template-columns:1fr 1fr}.map:not(.costs)>label:last-child{grid-column:1/-1}.actions label{max-width:100%}.actions select{max-width:220px}.actions .group{max-width:100%}}
 .help{display:flex;align-items:baseline;gap:8px 22px;flex-wrap:wrap;margin-top:14px;color:var(--sub);font-size:13px}.help a{color:var(--green);text-underline-offset:3px}.help a:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+#offset-note{margin:0 16px 14px;padding:10px 13px;color:#723116;background:#fff3df;border-left:3px solid #b55930;font-size:14px;overflow-wrap:anywhere}
+#results{scroll-margin-block-start:18px}
 </style>
 </head>
 <body>
 <header><div><div class="brand"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#04634f"/><path d="M9 11h18M9 18h8m-8 7h6" stroke="white" stroke-width="2.6" stroke-linecap="round"/><path d="m20 22 3 3 5-7" stroke="#92f3b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"/></svg>逐单核对</div><div class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>本地处理 · 数据不上传</div></div></header>
 <main>
 <section class="line intro"><div><h1>扣费、退款之后，哪一单没对上？</h1><p>从 Excel 复制两张表，或导入 CSV / TSV。可按门店区分相同单号。</p></div>
-<div class="group"><button id="demo">载入示例</button><button id="reset">清空</button></div></section>
+<div class="group"><button id="demo">载入示例</button><button id="offset-demo">试试差额抵消</button><button id="reset">清空</button></div></section>
 <div class="tables" id="inputs"></div>
 <section class="actions"><div class="group"><label><input type="checkbox" id="header" checked>首行是表头</label><label>同单多笔<select id="split"><option value="review">全部留待核查</option><option value="refund">只合并一收一退</option><option value="all">全部按单号求和</option></select></label></div><button id="run" class="primary">开始核对　→</button></section>
 <p role="alert" id="warn"></p>
@@ -43,6 +45,7 @@ details{max-width:385px}summary{cursor:pointer;color:var(--green)}details p{font
 <div class="line"><h2>核对结果<span class="sample" id="badge" hidden>模拟数据</span></h2><button id="export" class="small">导出当前明细 ↓</button></div>
 <div class="box">
   <div class="stats" aria-live="polite" id="stats"></div>
+  <p id="offset-note" role="status" hidden></p>
   <div class="bar" id="filters" aria-label="筛选核对结果"></div>
   <div class="scroll"><table><thead><tr><th>状态</th><th>门店 / 单号</th><th>应结（元）</th><th>到账（元）</th><th>差额（元）</th><th>原表行号与金额</th></tr></thead><tbody id="body"></tbody></table></div>
   <div class="line pages"><span id="total"></span><div class="group"><button id="prev" class="small">上一页</button><button id="next" class="small">下一页</button></div></div>

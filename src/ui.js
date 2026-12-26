@@ -8,11 +8,16 @@
     '门店\t订单号\t实收金额\t服务费\t调账\n南店\t00123\t156.80\t6.80\t0\n北店\t00123\t86.00\t4.00\t2\n南店\t00125\t58.00\t3.00\t0\n南店\t00126\t40.00\t2.00\t0\n南店\t00126\t-8.00\t-0.40\t0\n南店\t00127\t75.00\t0\t0\n南店\t00127\t75.00\t0\t0\n北店\t00128\t29.90\t0\t0\n北店\t00129\t74.50\t0\t0',
     '门店\t商户单号\t到账金额\n南店\t00123\t150.00\n北店\t00123\t66.00\n南店\t00126\t30.40\n南店\t00127\t150.00\n北店\t00128\t29.90\n北店\t00129\t74.50\n北店\t00130\t28.00'
   ];
+  const offset = [
+    '门店\t订单号\t实收金额\t服务费\t调账\n南店\t00123\t156.80\t6.80\t0\n北店\t00123\t86.00\t4.00\t2\n南店\t00126\t40.00\t2.00\t0\n南店\t00126\t-8.00\t-0.40\t0',
+    '门店\t商户单号\t到账金额\n南店\t00123\t168.00\n北店\t00123\t66.00\n南店\t00126\t30.40'
+  ];
   let state, subset=[], page=0, filter='all', sample=false;
   const size=50;
   function invalidate() {
     $('warn').textContent=''; $('results').hidden=true; state=null; subset=[];
-    ['body','stats','filters','summary','total'].forEach(id=>$(id).replaceChildren());
+    ['body','stats','filters','summary','total','offset-note'].forEach(id=>$(id).replaceChildren());
+    $('offset-note').hidden=true;
   }
   function tip(box,msg,bad=false){
     box.note.textContent=msg; box.note.className=bad?'note error':'note';
@@ -118,6 +123,13 @@
         const cell=node('div','');cell.append(node('small',name),node('strong',v));$('stats').append(cell);
       }
       $('badge').hidden=!sample;
+      const {shortfall,surplus}=state;
+      if (shortfall>0n && surplus>0n) {
+        const note=$('offset-note');
+        note.textContent=(delta===0n?'净差为零，仍有差异。':'部分差额互相抵消。')+
+          '可比订单中，少到账 '+Compare.fmt(shortfall)+' 元，多到账 '+Compare.fmt(surplus)+' 元。点「金额不符」逐单查看。';
+        note.hidden=false;
+      }
       $('summary').textContent='净差按应结减到账计算。双方可比的 '+(counts.equal+counts.diff)+' 组中，差额绝对值合计 '+Compare.fmt(absolute)+' 元。单边缺失、格式待核和未合并的多笔记录不计入差额。'+(split!=='review'?'已将 '+summed+' 组多笔明细求和，请核实是否存在重复导入。':'');
       filter='all';page=0;
       const filters=$('filters');
@@ -142,14 +154,20 @@
   $('prev').onclick=()=>{page--;renderTable();};
   $('next').onclick=()=>{page++;renderTable();};
   $('run').onclick=run;
-  function fill(withDemo){
-    if(boxes.some((b,i)=>b.text.value.trim() && b.text.value!==demo[i]) &&
-       !window.confirm(withDemo?'示例将替换当前输入，是否继续？':'清空两张表和核对结果？')) return;
-    sample=withDemo;$('split').value=withDemo?'refund':'review';$('header').checked=true;
-    boxes.forEach((b,i)=>{b.rev++; b.file.value=''; b.text.value=withDemo?demo[i]:'';prepare(b);});
-    if(withDemo)run();
+  function fill(rows){
+    if(!sample && boxes.some(b=>b.text.value.trim()) &&
+       !window.confirm(rows?'示例将替换当前输入，是否继续？':'清空两张表和核对结果？')) return;
+    sample=!!rows;$('split').value=rows?'refund':'review';$('header').checked=true;
+    boxes.forEach((b,i)=>{b.rev++; b.file.value=''; b.text.value=rows?rows[i]:'';prepare(b);});
+    if(rows)run();
   }
-  $('demo').onclick=()=>fill(true); $('reset').onclick=()=>fill(false);
+  $('demo').onclick=()=>fill(demo);
+  $('offset-demo').onclick=()=>fill(offset);
+  $('reset').onclick=()=>fill(null);
+  if (location.hash==='#offset' && boxes.every(b=>!b.text.value)) {
+    fill(offset);
+    $('results').scrollIntoView();
+  }
   $('export').onclick=()=>{
     if(!subset.length) return;
     const blob=new Blob([Compare.csv(subset)],{type:'text/csv;charset=utf-8'});

@@ -27,7 +27,22 @@ test('same key on three lines stays blocked, unless split is explicit',()=>{
 test('opposite differences do not hide each other',()=>{
   const r=run('a,10\nb,20\nc,19','a,9.9\nb,20.1\nd,19');
   assert.equal(r.delta,0n);assert.equal(r.absolute,20n);
+  assert.equal(r.shortfall,10n);assert.equal(r.surplus,10n);
   assert.deepEqual(r.counts,{diff:2,left:1,right:1,duplicate:0,invalid:0,equal:0});
+});
+test('opposite gaps by store stay distinct even when net and gross totals match',()=>{
+  const a={id:1,scope:0,amount:2,fee:3,adjust:4,header:true,data:parse('store,id,amount,fee,adj\nS,00123,156.80,6.80,0\nN,00123,86.00,4.00,2\nS,00126,40,2,0\nS,00126,-8,-0.40,0')};
+  const b={id:1,scope:0,amount:2,header:true,data:parse('store,id,paid\nS,00123,168\nN,00123,66\nS,00126,30.4')};
+  const r=compare([a,b],'refund');
+  assert.deepEqual([r.counts.diff,r.counts.equal,r.delta,r.absolute,r.shortfall,r.surplus],[2,1,0n,3600n,1800n,1800n]);
+  assert.equal(r.summed,1);
+});
+test('shortfall and surplus exclude unmatched records and preserve single cents',()=>{
+  const cases=[['x,1.01','x,1.00',1n,0n],['x,0','x,0.11',0n,11n],['x,0.10\ny,0.13','x,0.11\ny,0.1',3n,1n],['m,25','n,3',0n,0n]];
+  for (const [a,b,missing,extra] of cases){
+    const r=run(a,b);
+    assert.deepEqual([r.shortfall,r.surplus,r.delta,r.absolute],[missing,extra,missing-extra,missing+extra]);
+  }
 });
 test('blank IDs, malformed lines and scientific notation are not matches',()=>{
   const r=run(',5\n1e12,42\n001,10\nx,1,2\nz,abc',',5\n1e12,42\n1,10\nx,1\nz,1');
