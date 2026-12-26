@@ -1,0 +1,37 @@
+name: 格式或规则适配
+description: 说明数据结构和预期结果。此处完全公开，只使用虚构信息。
+title: "[适配] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请勿附真实文件、截图、订单号、姓名、联系方式或支付资料。只需要几条自己编的示例。提交需求不产生费用。
+  - type: dropdown
+    id: type
+    attributes:
+      label: 希望的处理方式
+      options:
+        - 建议增加通用功能
+        - 评估单独定制的可行性与报价
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: 两边有哪些列，应该怎么算？
+      description: 请用虚构数据列出最小例子，并写明预期输出。
+      placeholder: 例如 A 表有门店、单号、商品金额、包装费，B 表有门店、单号、净结算额。
+    validations:
+      required: true
+  - type: input
+    id: files
+    attributes:
+      label: 文件格式、数量和大致行数
+      placeholder: 例如每月 12 个 XLSX，每个约 3000 行
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 公开信息检查
+      options:
+        - label: 内容均为模拟数据，不含任何个人或客户资料。
+          required: true

@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>逐单核对 · 两张表找差异</title>
+<style>
+:root{font:15px/1.55 Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#142b31;background:#f3f6f5;--ink:#112e32;--sub:#516865;--green:#04634f;--edge:#d8e2df;--soft:#e3f4eb}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}button,input,select,textarea{font:inherit;color:inherit}button,select,.file{cursor:pointer}button,.file{background:white;border:1px solid var(--edge);border-radius:8px;padding:8px 14px;font-weight:600;transition:background .15s ease}button:hover,.file:hover{background:#eef6f3}input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.file:focus-within{outline:3px solid #67c6a4;outline-offset:2px}button:disabled{cursor:default;opacity:.42}
+main,header>div,footer{max-width:1152px;padding:0 28px;margin:auto}header{border-bottom:1px solid var(--edge);background:white}header>div,.line,.actions,.group{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header>div{height:70px}.brand{font-size:19px;font-weight:800;letter-spacing:.04em;display:flex;align-items:center;gap:10px}.brand svg{width:34px}.privacy{font-size:13px;display:inline-flex;gap:7px;align-items:center;color:var(--green)}
+.intro{margin:30px 0 20px}.intro p,.hint,footer{color:var(--sub);font-size:14px}.intro p{margin-top:5px}h1{font-size:clamp(25px,4vw,31px);letter-spacing:-.025em}h2{font-size:18px}.tables,.stats{display:grid;grid-template-columns:1fr 1fr;gap:18px}.box,article{background:white;border:1px solid var(--edge);border-radius:15px;min-width:0;box-shadow:0 2px 3px #1f402604}article{padding:18px 20px}article h2{font-size:16px}article b{display:inline-grid;place-items:center;font-size:14px;border-radius:7px;background:#d8f0e6;color:var(--green);width:28px;height:28px;margin-right:9px}article:nth-child(2) b{background:#e1eaf8;color:#355987}
+.file,.small,select{font-size:13px;padding:6px 11px}.file input{position:absolute;width:1px;height:1px;opacity:0}textarea{width:100%;height:130px;resize:vertical;display:block;margin:13px 0;padding:12px 14px;border:1px solid var(--edge);border-radius:8px;background:#f8faf9;font:14px/1.6 Consolas,monospace;tab-size:15;white-space:pre;overflow:auto}select,input[type=search]{border:1px solid #cedbd7;border-radius:7px;background:white;max-width:100%;height:35px;padding:5px 9px}
+.map{display:grid;grid-template-columns:1fr 1fr;gap:12px}.map label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);white-space:nowrap;min-width:0}.map select{min-width:0;flex:1;color:var(--ink)}
+.note{display:block;margin-top:10px;min-height:20px;color:var(--sub);font-size:13px;overflow-wrap:anywhere}.note.error,#warn{color:#a6331e}.actions{margin:18px 0 22px}.actions label{display:flex;gap:7px;align-items:center;font-size:14px}.actions .group{gap:20px}input[type=checkbox]{width:16px;height:16px;accent-color:var(--green);margin:0}.primary{background:var(--green);color:white;border:1px solid var(--green);min-width:145px;padding:10px 25px}.primary:hover{background:#064b3e}
+#demo{color:var(--green)}#warn{font-size:14px;margin:0 0 15px}#warn:empty{display:none}
+#results{scroll-margin-top:12px}#results>.line{margin-bottom:14px}.sample{background:#fbebd2;color:#89511d;padding:4px 9px;font-size:12px;font-weight:600;border-radius:5px;vertical-align:2px;margin-left:8px}
+.stats{grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--edge);padding:20px 0}.stats>div{padding:0 22px;min-width:0;border-right:1px solid var(--edge)}.stats>div:last-child{border:none}.stats strong{display:block;font-weight:700;letter-spacing:-.025em;font-size:clamp(20px,3.6vw,29px);line-height:1.55;overflow-wrap:anywhere}.stats small{color:var(--sub);font-size:13px}.stats>div:nth-child(2){color:var(--green)}.stats>div:nth-child(3){color:#ad442a}
+.bar{display:flex;margin:0 22px;padding:16px 0;gap:8px;align-items:center;flex-wrap:wrap}.bar button{padding:5px 10px;font-size:13px;font-weight:500}.bar [aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}#query{margin-left:auto;width:164px;font-size:13px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}th{color:#526662;background:#f2f6f5;font-weight:500;text-align:left}td,th{padding:11px 16px;border-bottom:1px solid #e4eae8}td:first-child,th:first-child{padding-left:22px}td:last-child,th:last-child{padding-right:22px}td:nth-child(2){font-family:Consolas,monospace;max-width:220px;overflow:hidden;text-overflow:ellipsis}td:nth-child(n+3):nth-child(-n+5),th:nth-child(n+3):nth-child(-n+5){text-align:right}td:last-child{white-space:normal;min-width:170px;overflow-wrap:anywhere;color:#516865;font-size:13px}.status{font-size:12px;font-weight:600;letter-spacing:.015em;padding:4px 8px;background:#fcf0da;color:#88521b;border-radius:5px}.diff,.invalid{background:#fde9e3;color:#ac3824}.equal{background:#def4e9;color:var(--green)}.right,.left{color:#30578a;background:#e8effb}
+details{max-width:385px}summary{cursor:pointer;color:var(--green)}details p{font-size:13px;line-height:1.8;padding:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}.pages{padding:13px 22px;font-size:13px;color:var(--sub)}.hint{font-size:13px;margin-top:10px}footer{margin-top:30px;padding-bottom:32px}footer details{max-width:none;border-top:1px solid var(--edge);padding-top:18px}footer summary{font-weight:600}
+@media(max-width:750px){main,header>div,footer{padding-left:16px;padding-right:16px}header>div{height:60px}.intro{margin-top:20px}.tables{grid-template-columns:1fr;gap:12px}article{padding:14px}.stats{grid-template-columns:1fr 1fr;row-gap:14px;padding:15px 0}.stats>div{padding:0 14px}.stats>div:nth-child(even){border:0}.bar{margin:0 12px}.actions .group{gap:12px}.primary,#query{width:100%}.privacy{font-size:12px}.map{gap:8px}.map label{gap:5px}.brand{font-size:17px}.pages{padding:12px 14px}textarea{height:112px}.intro p{font-size:13px}}
+.map{grid-template-columns:repeat(3,minmax(0,1fr))}.map.costs{grid-template-columns:1fr 1fr;margin-top:12px}article p.note{margin:17px 0 15px}textarea{tab-size:10}
+@media(max-width:970px){.map{grid-template-columns:1fr 1fr}.map:not(.costs)>label:last-child{grid-column:1/-1}.actions label{max-width:100%}.actions select{max-width:220px}.actions .group{max-width:100%}}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#04634f"/><path d="M9 11h18M9 18h8m-8 7h6" stroke="white" stroke-width="2.6" stroke-linecap="round"/><path d="m20 22 3 3 5-7" stroke="#92f3b1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"/></svg>逐单核对</div><div class="privacy"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>本地处理 · 数据不上传</div></div></header>
+<main>
+<section class="line intro"><div><h1>扣费、退款之后，哪一单没对上？</h1><p>从 Excel 复制两张表，或导入 CSV / TSV。可按门店区分相同单号。</p></div>
+<div class="group"><button id="demo">载入示例</button><button id="reset">清空</button></div></section>
+<div class="tables" id="inputs"></div>
+<section class="actions"><div class="group"><label><input type="checkbox" id="header" checked>首行是表头</label><label>同单多笔<select id="split"><option value="review">全部留待核查</option><option value="refund">只合并一收一退</option><option value="all">全部按单号求和</option></select></label></div><button id="run" class="primary">开始核对　→</button></section>
+<p role="alert" id="warn"></p>
+<section id="results" hidden>
+<div class="line"><h2>核对结果<span class="sample" id="badge" hidden>模拟数据</span></h2><button id="export" class="small">导出当前明细 ↓</button></div>
+<div class="box">
+  <div class="stats" aria-live="polite" id="stats"></div>
+  <div class="bar" id="filters" aria-label="筛选核对结果"></div>
+  <div class="scroll"><table><thead><tr><th>状态</th><th>门店 / 单号</th><th>应结（元）</th><th>到账（元）</th><th>差额（元）</th><th>原表行号与金额</th></tr></thead><tbody id="body"></tbody></table></div>
+  <div class="line pages"><span id="total"></span><div class="group"><button id="prev" class="small">上一页</button><button id="next" class="small">下一页</button></div></div>
+</div>
+<p id="summary" class="hint"></p>
+</section>
+</main>
+<footer><details><summary>核对规则与使用边界</summary>
+<p>单号按文本逐字匹配，保留前导零，去掉两端空白。多店请在两边同时指定门店列。空单号逐行隔离，科学计数法单号需要先从原始系统恢复。金额以元为单位，最多两位小数。退款填负数，扣费填正数，退回的费用填负数。调账增加实收填正数，减少填负数。选中扣费或调账列后，零值须填 0。</p>
+<p>默认将同单多笔整组列为待核。“只合并一收一退”只对同一侧恰好一笔正数和一笔负数、退款未超过原收款的记录求和。若另一侧也出现多笔，须同时符合该规则。仅在确认允许拆分时使用全部求和。导出文件每个来源行占一行，每组只在第一行列出应结、到账及差额。纯数字单号和易触发公式的文本会加英文单引号保护，请用文本方式导入。</p>
+<p>每表限 4 MB、3 万条、100 列。建议只粘贴必要字段。可直接将网页另存为 HTML 后断网使用。数据不写入网站存储，公用设备用完请清空内容和剪贴板，并妥善保管导出文件。</p>
+</details></footer>
+<script>
+'use strict';
+// The comparison engine is shared by the standalone page and the Node tests.
+const Compare = (() => {
+  const LIMIT = 4 * 1024 * 1024;
+  const MAX_ROWS = 30000;
+  const MAX_COLS = 100;
+  const labels = {
+    diff:'金额不符', left:'仅 A 有', right:'仅 B 有',
+    duplicate:'多笔待核', invalid:'格式待核', equal:'一致'
+  };
+  const clean = v => String(v ?? '').trim();
+  function parse(text) {
+    if (text.length > LIMIT) throw Error('内容超过 4 MB，请分批核对。');
+    text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    if (!text.trim()) throw Error('请先粘贴数据或选择文件。');
+    const delim = text.split('\n',1)[0].includes('\t') ? '\t' : ',';
+    let row = [], field = '', quote = false, closed = false, line = 1, start = 1;
+    const out = [];
+    for (let i=0;i<=text.length;i++) {
+      const c = i===text.length ? '\n' : text[i];
+      if (quote) {
+        if (c === '"') {
+          if (text[i+1]==='"') { field+='"'; i++; }
+          else { quote=false; closed=true; }
+        } else { field+=c; if(c==='\n') line++; }
+        continue;
+      }
+      if (c===delim || c==='\n') {
+        row.push(clean(field));
+        if (row.length>MAX_COLS) throw Error('超过 100 列，请只复制相关列。');
+        field='';closed=false;
+        if (c==='\n') {
+          if (row.some(Boolean) || row.length>1) out.push({line:start, row});
+          if (out.length>MAX_ROWS+1) throw Error('数据超过三万行，请分批核对。');
+          row=[];start=++line;
+        }
+      } else if (c==='"' && !field && !closed) quote=true;
+      else if (closed && /[ \u3000]/.test(c)) continue;
+      else if (closed || c==='"') throw Error('第 '+line+' 行的引号格式不完整，请检查分隔符。');
+      else field+=c;
+    }
+    if (quote) throw Error('第 '+start+' 行的引号未闭合。');
+    if (!out.length || out[0].row.length<2) throw Error('至少需要订单号与金额两列，请用制表符或逗号分隔。');
+    return out;
+  }
+
+  function money(text) {
+    const s = clean(text).replace(/^[￥¥]\s*/, '').replace(/^−/, '-');
+    if(!/^-?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(s)) return null;
+    const [yuan, frac=''] = s.replaceAll(',','').replace(/^-/,'').split('.');
+    if (yuan.length>14) return null;
+    return (BigInt(yuan)*100n+BigInt(frac.padEnd(2,'0')))*(s.startsWith('-')?-1n:1n);
+  }
+  function fmt(v, grouped=true) {
+    if (v==null) return '';
+    const abs = v<0n?-v:v;
+    let whole = (abs/100n).toString();
+    if (grouped) whole=whole.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    return (v<0n?'-':'')+whole+'.'+String(abs%100n).padStart(2,'0');
+  }
+
+  // Every record for an ambiguous key stays together, including later rows.
+  function compare(inputs, split=false) {
+    const groups = new Map(), rows = [], counts = {};
+    for(const key of Object.keys(labels)) counts[key]=0;
+    const scoped = inputs.map(x=>x.scope>=0);
+    if (scoped[0]!==scoped[1]) throw Error('请同时为两张表选择门店列，或都选择“不区分”。');
+    inputs.forEach(({data, id, amount, header, scope=-1, fee=-1, adjust=-1}, side)=>{
+      const cols=[id,amount,scope,fee,adjust].filter(n=>n>=0);
+      if (new Set(cols).size!==cols.length) throw Error('表 '+(side?'B':'A')+' 的多个字段选中了同一列，请调整。');
+      const width=data[0].row.length, records=data.slice(header?1:0);
+      if (!records.length) throw Error('表 '+(side?'B':'A')+' 缺少数据行。');
+      if (records.length>MAX_ROWS) throw Error('数据超过三万行，请分批核对。');
+      for(const {line,row} of records) {
+        const key = clean(row[id]), raw = clean(row[amount]), store=clean(row[scope]);
+        const cost=fee<0?0n:money(row[fee]), change=adjust<0?0n:money(row[adjust]);
+        const entry = {line,raw,base:money(raw),cost,change,costText:clean(row[fee]),changeText:clean(row[adjust])};
+        if(row.length!==width) entry.problem='列数不符';
+        else if(!key) entry.problem='缺单号';
+        else if(scope>=0&&!store) entry.problem='缺门店';
+        else if(/^[+-]?\d+(?:\.\d+)?[eE][+-]?\d+$/.test(key)) entry.problem='单号为科学计数法';
+        else if(entry.base==null) entry.problem='金额格式异常';
+        else if(cost===null) entry.problem='扣费为空或格式异常';
+        else if(change===null) entry.problem='调账为空或格式异常';
+        else entry.amount=entry.base-cost+change;
+        // An empty key can never connect two different transactions.
+        const group=key&&(scope<0||store)?JSON.stringify([store,key]):Symbol();
+        if (!groups.has(group)) groups.set(group, {key,store, sides:[[],[]]});
+        groups.get(group).sides[side].push(entry);
+      }
+    });
+    let delta=0n, absolute=0n, summed=0;
+    for (const {key,store,sides} of groups.values()) {
+      const [a,b]=sides;
+      const bad=sides.some(s=>s.some(v=>v.problem));
+      const many=a.length>1 || b.length>1;
+      const nettable=s=>s.length<=1||(s.length===2&&s.some(r=>r.base>0n)&&s.some(r=>r.base<0n)&&s[0].base+s[1].base>=0n);
+      const combine=split===true||split==='all'||(split==='refund'&&!bad&&sides.every(nettable));
+      const values=sides.map(s=>s.length && !s.some(v=>v.problem) && (combine||s.length===1)
+        ? s.reduce((sum,v)=>sum+v.amount,0n) : null);
+      const [x,y]=values;
+      let status=bad?'invalid':many&&!combine?'duplicate':!a.length?'right':!b.length?'left':x===y?'equal':'diff';
+      if (many && combine && !bad) summed++;
+      const gap=status==='diff'||status==='equal' ? x-y : null;
+      if (gap!=null) { delta+=gap; absolute+=gap<0n?-gap:gap; }
+      rows.push({key,store,status,sides,values,gap});
+      counts[status]++;
+    }
+    const rank=Object.keys(labels);
+    rows.sort((a,b)=>rank.indexOf(a.status)-rank.indexOf(b.status));
+    return {rows, counts, delta, absolute, summed};
+  }
+  function csv(list) {
+    // Prefix potentially active text, never an amount generated by fmt().
+    const safe = (s, numeric=false) => {
+      s = String(s);
+      if (!numeric && (/^[\s\u0000-\u001f]*[=+@\-＝＋＠－]/u.test(s) || /^\d+$/.test(s))) s="'"+s;
+      return '"'+s.replaceAll('"','""')+'"';
+    };
+    const lines=['核对结果,订单号,表A应结,表B到账,差额A减B,来源,原表行号,原金额文本,提示,门店,原扣费文本,原调账文本,该行核对金额'];
+    for (const r of list) {
+      const prefix=[safe(labels[r.status]),safe(r.key),...[...r.values,r.gap].map(n=>safe(fmt(n,false),true))];
+      let first=true;
+      r.sides.forEach((items,i)=>{
+        for(const row of items) {
+          const cols=first?prefix:[prefix[0],prefix[1],'','',''];
+          lines.push([...cols,i?'B':'A',row.line,safe(row.raw),safe(row.problem||''),safe(r.store),safe(row.costText),safe(row.changeText),safe(fmt(row.amount,false),true)].join(','));
+          first=false;
+        }
+      });
+    }
+    return '\uFEFF'+lines.join('\r\n');
+  }
+  return {parse, money, fmt, compare, csv, labels, LIMIT};
+})();
+if (typeof module!=='undefined') module.exports=Compare;
+
+</script>
+<script>
+'use strict';
+(() => {
+  const $ = id=>document.getElementById(id);
+  const node = (tag,text,cls='') => {
+    const el = document.createElement(tag); el.textContent=text; el.className=cls; return el;
+  };
+  const demo = [
+    '门店\t订单号\t实收金额\t服务费\t调账\n南店\t00123\t156.80\t6.80\t0\n北店\t00123\t86.00\t4.00\t2\n南店\t00125\t58.00\t3.00\t0\n南店\t00126\t40.00\t2.00\t0\n南店\t00126\t-8.00\t-0.40\t0\n南店\t00127\t75.00\t0\t0\n南店\t00127\t75.00\t0\t0\n北店\t00128\t29.90\t0\t0\n北店\t00129\t74.50\t0\t0',
+    '门店\t商户单号\t到账金额\n南店\t00123\t150.00\n北店\t00123\t66.00\n南店\t00126\t30.40\n南店\t00127\t150.00\n北店\t00128\t29.90\n北店\t00129\t74.50\n北店\t00130\t28.00'
+  ];
+  let state, subset=[], page=0, filter='all', sample=false;
+  const size=50;
+  function invalidate() {
+    $('warn').textContent=''; $('results').hidden=true; state=null; subset=[];
+    ['body','stats','filters','summary','total'].forEach(id=>$(id).replaceChildren());
+  }
+  function tip(box,msg,bad=false){
+    box.note.textContent=msg; box.note.className=bad?'note error':'note';
+  }
+  function prepare(box){
+    invalidate();
+    const prior=box.data && box.selects.map(s=>s.value);
+    const headerText=box.data && JSON.stringify(box.data[0].row);
+    box.selects.forEach(s=>s.replaceChildren());
+    box.data=null;
+    if(!box.text.value.trim()){tip(box,'可粘贴或选择 UTF-8 / GB18030 文件');return;}
+    try {
+      const data=Compare.parse(box.text.value);
+      const header=$('header').checked;
+      const names=data[0].row.map((name,i)=>header&&name?name:'第 '+(i+1)+' 列');
+      for(const select of box.selects) {
+        if(select===box.scope) select.add(new Option('不区分','-1'));
+        if(select===box.fee||select===box.adjust) select.add(new Option('不使用','-1'));
+        names.forEach((name,i)=>select.add(new Option((i+1)+' · '+name.slice(0,70),String(i))));
+      }
+      let id=names.findIndex(x=>/订单号|单号|流水号|交易号|order[_ ]?id/i.test(x));
+      if(id<0) id=0;
+      let amount=names.findIndex((x,i)=>i!==id&&/实收|到账|金额|应收|收款|amount|total/i.test(x));
+      if(amount<0) amount=id===0?1:0;
+      box.id.selectedIndex=id;box.amount.selectedIndex=amount;box.data=data;
+      if(sample){
+        box.scope.value='0';
+        if(box.fee){box.fee.value='3';box.adjust.value='4';}
+      } else if(prior && JSON.stringify(data[0].row)===headerText){
+        box.selects.forEach((s,i)=>s.value=prior[i]);
+      }
+      tip(box,(data.length-Number(header))+' 条数据 · '+names.length+' 列，请确认所选字段');
+    } catch(e){ tip(box,e.message,true); }
+  }
+  const boxes=['A','B'].map((side,i)=>{
+    const div=node('article','');
+    div.innerHTML='<div class="line"><h2><b>'+side+'</b>'+(i?'结算明细':'订单明细')+'</h2><label class="file">选择文件<input type="file" accept=".csv,.tsv,.txt" aria-label="导入表 '+side+'"></label></div>'+
+      '<textarea spellcheck="false" autocomplete="off" aria-label="表 '+side+' 数据" placeholder="在此粘贴两列或多列数据&#10;订单号&#9;金额"></textarea>'+
+      '<div class="map"><label>单号<select aria-label="表 '+side+' 单号列"></select></label><label>金额<select aria-label="表 '+side+' 金额列"></select></label><label>门店<select aria-label="表 '+side+' 门店列"></select></label></div>'+
+      (i?'<p class="note">应结金额 = 表 A 金额 − 扣费 + 调账，与表 B 到账金额逐单核对。</p>':'<div class="map costs"><label>扣费<select aria-label="扣费列"></select></label><label>调账<select aria-label="调账列"></select></label></div>')+
+      '<span class="note" role="status"></span>';
+    $('inputs').append(div);
+    const selects=Array.from(div.querySelectorAll('select'));
+    const [id,amount,scope,fee,adjust]=selects;
+    const box={selects,id,amount,scope,fee,adjust,text:div.querySelector('textarea'),file:div.querySelector('input'),note:div.querySelector('span.note'),rev:0};
+    box.text.oninput=()=>{sample=false;box.rev++;prepare(box);};
+    selects.forEach(s=>s.onchange=invalidate);
+    box.file.onchange=async()=>{
+      const f=box.file.files[0]; if(!f) return;
+      const rev=++box.rev;
+      box.file.value='';sample=false;box.text.value='';prepare(box);
+      try {
+        if (f.size>Compare.LIMIT) throw Error('超过 4 MB，请分批导入。');
+        const bytes=await f.arrayBuffer(); if(rev!==box.rev) return;
+        let s;
+        try {s=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
+        catch {s=new TextDecoder('gb18030',{fatal:true}).decode(bytes);}
+        if (s.includes('\0')) throw Error('请另存为 CSV UTF-8，或从 Excel 直接复制。');
+        box.text.value=s;prepare(box);
+      } catch(e){if(rev===box.rev) tip(box,e.message,true);}
+    };
+    prepare(box);return box;
+  });
+  $('header').onchange=()=>boxes.forEach(prepare);
+  $('split').onchange=invalidate;
+  function renderTable(){
+    const query=$('query').value.trim().toLowerCase();
+    subset=state.rows.filter(r=> (filter==='all'||(filter==='check'?r.status!=='equal':r.status===filter))&&(r.key.toLowerCase().includes(query)||r.store.toLowerCase().includes(query)));
+    const tbody=$('body');tbody.replaceChildren();
+    for(const r of subset.slice(page*size,(page+1)*size)){
+      const tr=node('tr',''); const first=node('td','');
+      first.append(node('span',Compare.labels[r.status],'status '+r.status));
+      const key=node('td',(r.store?r.store+' / ':'')+(r.key||'—'));key.title=key.textContent;
+      tr.append(first,key,...[...r.values,r.gap].map(v=>node('td',v==null?'—':Compare.fmt(v))));
+      const detail=node('details',''), source=node('td','');
+      detail.append(node('summary',r.sides.map((s,i)=>s.length?(i?'B ':'A ')+s.slice(0,3).map(t=>t.line).join('、')+(s.length>3?'…':'')+' 行':'').filter(Boolean).join(' / ')));
+      detail.ontoggle=()=>{
+        if (detail.open && detail.childElementCount===1) {
+          r.sides.forEach((s,i)=>{
+            if(s.length) detail.append(node('p',s.map(t=>(i?'B':'A')+' 第 '+t.line+' 行　'+(t.raw||'空值')+(t.problem?' · '+t.problem:t.costText||t.changeText?' − ('+Compare.fmt(t.cost)+') + ('+Compare.fmt(t.change)+') = '+Compare.fmt(t.amount):'')).join('\n')));
+          });
+        }
+      };
+      source.append(detail);tr.append(source);tbody.append(tr);
+    }
+    $('total').textContent=subset.length?'第 '+(page*size+1)+'–'+Math.min(subset.length,(page+1)*size)+' 组，共 '+subset.length+' 组':'没有符合条件的记录';
+    $('prev').disabled=!page;$('next').disabled=(page+1)*size>=subset.length;
+    $('export').disabled=!subset.length;
+  }
+  function run(){
+    invalidate();
+    try{
+      const split=$('split').value;
+      const inputs=boxes.map((b,i)=>{
+        if(!b.data) throw Error('请先检查表 '+(i?'B':'A')+' 的输入。');
+        return {id:+b.id.value,amount:+b.amount.value,scope:+b.scope.value,fee:b.fee?+b.fee.value:-1,adjust:b.adjust?+b.adjust.value:-1,header:$('header').checked,data:b.data};
+      });
+      state=Compare.compare(inputs,split);
+      const {rows,counts,delta,absolute,summed}=state;
+      const review=rows.length-counts.equal;
+      const stats=[['核对总组数',rows.length],['一致',counts.equal],['待核对',review],['可比金额净差（元）',Compare.fmt(delta)]];
+      for(const [name,v] of stats){
+        const cell=node('div','');cell.append(node('small',name),node('strong',v));$('stats').append(cell);
+      }
+      $('badge').hidden=!sample;
+      $('summary').textContent='净差按应结减到账计算。双方可比的 '+(counts.equal+counts.diff)+' 组中，差额绝对值合计 '+Compare.fmt(absolute)+' 元。单边缺失、格式待核和未合并的多笔记录不计入差额。'+(split!=='review'?'已将 '+summed+' 组多笔明细求和，请核实是否存在重复导入。':'');
+      filter='all';page=0;
+      const filters=$('filters');
+      for(const [key,title] of Object.entries({all:'全部',check:'待核对',...Compare.labels})){
+        const count=key==='all'?rows.length:key==='check'?review:counts[key];
+        if(!count&&key!=='all') continue;
+        const btn=node('button',title+' '+count);
+        btn.setAttribute('aria-pressed',String(key===filter));
+        btn.onclick=()=>{
+          filter=key;page=0;
+          filters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+          renderTable();
+        };
+        filters.append(btn);
+      }
+      const query=node('input','');query.type='search';query.id='query';query.placeholder='搜索门店或单号';query.autocomplete='off';
+      query.setAttribute('aria-label','搜索单号');query.oninput=()=>{page=0;renderTable();};filters.append(query);
+      $('results').hidden=false;renderTable();
+      if (window.innerWidth<750) $('results').scrollIntoView();
+    } catch(e){$('warn').textContent=e.message;}
+  }
+  $('prev').onclick=()=>{page--;renderTable();};
+  $('next').onclick=()=>{page++;renderTable();};
+  $('run').onclick=run;
+  function fill(withDemo){
+    if(boxes.some((b,i)=>b.text.value.trim() && b.text.value!==demo[i]) &&
+       !window.confirm(withDemo?'示例将替换当前输入，是否继续？':'清空两张表和核对结果？')) return;
+    sample=withDemo;$('split').value=withDemo?'refund':'review';$('header').checked=true;
+    boxes.forEach((b,i)=>{b.rev++; b.file.value=''; b.text.value=withDemo?demo[i]:'';prepare(b);});
+    if(withDemo)run();
+  }
+  $('demo').onclick=()=>fill(true); $('reset').onclick=()=>fill(false);
+  $('export').onclick=()=>{
+    if(!subset.length) return;
+    const blob=new Blob([Compare.csv(subset)],{type:'text/csv;charset=utf-8'});
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download='逐单核对_'+(sample?'模拟数据_':'')+(filter==='all'?'全部':filter==='check'?'待核对':Compare.labels[filter])+'_'+Date.now()+'.csv';
+    link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  };
+})();
+
+</script>
+</body>
+</html>
