@@ -35,6 +35,10 @@ details{max-width:385px}summary{cursor:pointer;color:var(--green)}details p{font
 <div class="tables" id="inputs"></div>
 <section class="actions"><div class="group"><label><input type="checkbox" id="header" checked>首行是表头</label><label>同单多笔<select id="split"><option value="review">全部留待核查</option><option value="refund">只合并一收一退</option><option value="all">全部按单号求和</option></select></label></div><button id="run" class="primary">开始核对　→</button></section>
 <p role="alert" id="warn"></p>
+<nav class="help" aria-label="表格格式帮助">
+<a href="https://github.com/large-su/order-diff-local#适配需求" target="_blank" rel="noopener noreferrer">有多份 Excel 要合并？查看批量整理与三店月报样张 ↗</a>
+<span>链接前往 GitHub，不传递表格内容。</span>
+</nav>
 <section id="results" hidden>
 <div class="line"><h2>核对结果<span class="sample" id="badge" hidden>模拟数据</span></h2><button id="export" class="small">导出当前明细 ↓</button></div>
 <div class="box">

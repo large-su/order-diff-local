@@ -4,6 +4,8 @@
 
 **[打开演示](https://large-su.github.io/order-diff-local/)** · [下载单文件](https://raw.githubusercontent.com/large-su/order-diff-local/main/index.html) · [格式答疑](HELP.md) · [反馈问题](https://github.com/large-su/order-diff-local/issues/new/choose)
 
+如果每月要从多个 Excel 文件整理出可核对的表，先看[批量整理和门店月报的样张与适配范围](#适配需求)。
+
 打开页面后点「载入示例」。也可以将 `index.html` 保存到电脑，用新版 Edge、Chrome、Firefox 或 Safari 离线打开。无需登录和安装软件。网页没有外部依赖、统计脚本或上传接口。
 
 ## 试一笔退款
@@ -37,9 +39,16 @@
 
 ## 适配需求
 
-当前工具免费使用。需要适配固定平台导出格式、按文件夹批量汇总或生成可复查的门店月报，可在 [适配需求](https://github.com/large-su/order-diff-local/issues/new?template=adapt.yml) 里描述规则。只用模拟数据评估。若需有偿定制，双方先确认交付范围、验收样例和报价，提交需求不产生费用。
+两张表能直接粘贴时，使用上面的免费工具即可。多份 Excel 需要每月反复处理时，可按下表判断是否需要单独开发。
 
-以下两份单页 PDF 是配套脚本的独立测试样例，使用虚构数据。网页本身无需安装脚本，仅提供上文所述的逐单核对功能。
+| 你的情况 | 交付范围与虚构样张 | 参考价 |
+| --- | --- | ---: |
+| 能复制两张表或导出 CSV、TSV | [网页工具](https://large-su.github.io/order-diff-local/)逐单比较、筛选和导出明细 | 免费 |
+| 每月一批同版式 XLSX | [批量整理](examples/folder-review.pdf)适配一套固定表头和一条去重规则，输出汇总、重复和待核清单，提供本地运行说明 | 399 元 |
+| 需要同时看三家门店 | [三店月报](examples/store-report.pdf)适配一套流水格式，核对缺失日及冲突，生成可复算的本地月报和预测误差表 | 980 元 |
 
-* [文件夹批量整理](examples/folder-review.pdf)演示了如何将 9,027 行输入拆成 8,998 行汇总、24 行重复和 5 行待核记录，并从差异找回源表行号。
-* [三店月报与预测](examples/store-report.pdf)展示了如何处理一个漏记日、一组同号金额冲突，以及如何用历史误差比较两种预测方法。
+两份 PDF 都是配套脚本的独立示例，使用合成数据。批量样张中 9,027 行输入会拆为 8,998 行汇总、24 行重复和 5 行待核。网页只提供逐单核对，离线定制不包含账号登录、在线托管或连接收银系统。
+
+[说明表头和预期结果](https://github.com/large-su/order-diff-local/issues/new?template=adapt.yml)时，选「建议增加通用功能」或「评估单独定制的可行性与报价」。只需给一组虚构的输入与预期结果，例如「同一门店同单号分别为 23 元和 33 元，两行都要保留给店长复核」。提交问题免费。实际费用、验收样例和交付日期另行确认。
+
+**GitHub 留言完全公开。请勿上传实际表格、截图、交易记录、联系方式或付款信息。**
